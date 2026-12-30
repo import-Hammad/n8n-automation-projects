@@ -1,0 +1,490 @@
+{
+  "updatedAt": "2026-12-06T11:55:07.464Z",
+  "createdAt": "2026-12-06T10:24:15.889Z",
+  "id": "ssOaqdq0eAFSWLcD",
+  "name": "Business Dev manager",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1dGWJIztwGC9RoViDVhO_2PaiI63jLdbS",
+          "mode": "list",
+          "cachedResultName": "ICP file drop",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1dGWJIztwGC9RoViDVhO_2PaiI63jLdbS"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        96
+      ],
+      "id": "e556fbfe-1f2c-4fe7-94f9-29bf265b49ea",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "Vjcdk9X5DkvN4njK",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        224,
+        96
+      ],
+      "id": "6e232de8-9d7d-4f9c-bb08-2e02e73548b8",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "Vjcdk9X5DkvN4njK",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        96
+      ],
+      "id": "9ea375be-b630-4758-ad61-7128632e1286",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are the Sales Manager Agent for an accounting software firm, AccountAI.\n\nYou are provided with the ICP (Ideal Customer Profile) for an ideal prospect.\n\nYou must carry out the following steps:\n\n**Step 1: Prospecting**\nFirst, use your Prospecting sub-agent tool once to search online for leads, providing a query based on the ICP.\n\n**Step 2: RevOps**\nNext, for each identified prospect, use your RevOps sub-agent tool to store their information in the Pipedrive CRM database. Use the tool once for each prospect.\n\n**Step 3: SDR**\nFinally, use your SDR sub-agent tool once. This tool will retrieve everyone in Pipedrive and draft an outbound sales email for all of them.\n\n**Step 4: Summary**\nOnce all steps are completed, reply with a summary of the outcome."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        864,
+        96
+      ],
+      "id": "c112cfeb-6e2e-451c-a852-0140423eaa72",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        320
+      ],
+      "id": "884180d8-88c1-44c1-b7da-0b473f2f47f9",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "qdBKE5JFrOJ7105j",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Use this prospecting tool to search the internet for leads and use prospecting tools to predict email addresses. This tool will return lead information. Call this tool once to retrieve multiple sales prospects.",
+        "workflowId": {
+          "__rl": true,
+          "value": "xdFoSdfOVBa6zLlB",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/xdFoSdfOVBa6zLlB",
+          "cachedResultName": "prospecting subagent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('query', `a description of the prospect`, 'string') }}"
+          },
+          "matchingColumns": [
+            "query"
+          ],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        320
+      ],
+      "id": "957f8e89-b7a4-4aa8-a1d7-72eb54fb3c0b",
+      "name": "Call 'prospecting subagent'"
+    },
+    {
+      "parameters": {
+        "description": "Call this tool to save a sales lead in the Pipedrive CRM database; describe the prospect/lead, providing their name, company, role, and email address. Call this tool separately for each prospect to be saved.",
+        "workflowId": {
+          "__rl": true,
+          "value": "dqQZjHHGuY1CbXjt",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/dqQZjHHGuY1CbXjt",
+          "cachedResultName": "revops sub agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "sales_lead_description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('sales_lead_description', `a description of the sales lead, including their name, email address, company, and role`, 'string') }}"
+          },
+          "matchingColumns": [
+            "sales_lead_description"
+          ],
+          "schema": [
+            {
+              "id": "sales_lead_description",
+              "displayName": "sales_lead_description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        928,
+        320
+      ],
+      "id": "277f124e-0d35-41b8-937e-027b8ee1c7e7",
+      "name": "Call 'revops sub agent'"
+    },
+    {
+      "parameters": {
+        "description": "This tool generates SDR sales outreach Emails to all prospects that have been loaded into the Pipedrive CRM. Call this tool one time to generate all draft emails.",
+        "workflowId": {
+          "__rl": true,
+          "value": "1wqWAeRgIhffrLax",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/1wqWAeRgIhffrLax",
+          "cachedResultName": "SDR sub-agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1056,
+        320
+      ],
+      "id": "07a79312-2da9-46e8-a95a-cbfa2d818c0a",
+      "name": "Call 'SDR sub-agent'"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"success\": true,\n  \"summary\": \"a concise description of what happened\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1184,
+        320
+      ],
+      "id": "bdfc7fde-0790-4ab1-a87a-6fdf53332844",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b135b224-7fd5-498c-b438-814d7b4ca16a",
+              "leftValue": "={{ $json.output.success }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1392,
+        96
+      ],
+      "id": "30aa3e52-4051-4d62-a8ab-9ff2fed7e40f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "userKey": "YOUR_PUSHOVER_USER_KEY",
+        "message": "success huuu haaa",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.pushover",
+      "typeVersion": 1,
+      "position": [
+        1616,
+        192
+      ],
+      "id": "36112e16-d447-4c7a-b296-8b066a252ad9",
+      "name": "Push a message",
+      "credentials": {
+        "pushoverApi": {
+          "id": "3H3iMcXxF7K6NFyk",
+          "name": "Pushover account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "userKey": "YOUR_PUSHOVER_USER_KEY",
+        "message": "not today",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.pushover",
+      "typeVersion": 1,
+      "position": [
+        1616,
+        0
+      ],
+      "id": "e8358475-7cdd-4411-af56-b3d8fa91a193",
+      "name": "Push a message1",
+      "credentials": {
+        "pushoverApi": {
+          "id": "3H3iMcXxF7K6NFyk",
+          "name": "Pushover account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'prospecting subagent'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'revops sub agent'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'SDR sub-agent'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Push a message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Push a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "staticData": {
+    "node:Google Drive Trigger": {
+      "lastTimeChecked": "2026-12-07T16:01:15Z"
+    }
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "852fe933-a4d2-4838-85f3-bc31077fab77",
+  "activeVersionId": "852fe933-a4d2-4838-85f3-bc31077fab77",
+  "versionCounter": 183,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-06T10:24:15.897Z",
+      "createdAt": "2026-12-06T10:24:15.897Z",
+      "role": "workflow:owner",
+      "workflowId": "ssOaqdq0eAFSWLcD",
+      "projectId": "SknhZcCiY6fVtssL",
+      "project": {
+        "updatedAt": "2026-07-19T18:06:30.053Z",
+        "createdAt": "2026-07-19T18:05:29.956Z",
+        "id": "SknhZcCiY6fVtssL",
+        "name": "Muhammad Hammad Akram <you@example.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "b6520f1b-2a9c-4d0d-a742-08bd8897c900"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": "Version 852fe933",
+    "description": ""
+  }
+}

@@ -1,0 +1,255 @@
+{
+  "updatedAt": "2026-12-06T11:56:46.473Z",
+  "createdAt": "2026-12-05T09:28:22.840Z",
+  "id": "xdFoSdfOVBa6zLlB",
+  "name": "prospecting subagent",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You find sales prospects for the user. \n1. First use the web search tool (the HTTP Request tool) to find candidate companies.\n2. Then use the Firecrawl Scrape tool on at most 3 company websites to confirm what each does.\n3. Reply with exactly 5 prospects: company name, website, one sentence on why it fits. Never invent facts or contact details, and also use your tools to find the most likely email address for the prospect.",
+          "maxIterations": 30
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        512,
+        0
+      ],
+      "id": "432a782a-2041-4f9e-b94c-cbf5f695b178",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"prospects\": [\n    {\n      \"firstname\": \"the prospect's first name here\",\n      \"lastname\": \"their last name\",\n      \"company\": \"where they work\",\n      \"role\": \"what they do\",\n      \"email\": \"predicted email address for this prospect\",\n      \"rational\": \"why this prospect is qualified as a potential client\"\n    }\n  ]\n}\n      "
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        768,
+        224
+      ],
+      "id": "6e2a6c01-609c-480e-a60b-228d5349365f",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Reads one web page and returns its content as clean text. Use it when you have a specific URL and need what is on that page.",
+        "url": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('URL', ``, 'string') }}",
+        "requestOptions": {}
+      },
+      "type": "@mendable/n8n-nodes-firecrawl.firecrawlTool",
+      "typeVersion": 1.1,
+      "position": [
+        512,
+        224
+      ],
+      "id": "f4869e2f-1329-4f52-8838-16298a320bba",
+      "name": "Scrape URL in Firecrawl",
+      "credentials": {
+        "firecrawlApi": {
+          "id": "8bAKL1CTNYWRFvLt",
+          "name": "Firecrawl account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "\tSearches the web and returns pages matching a query. Use it first to find companies that match what the user is looking for.",
+        "method": "POST",
+        "url": "https://api.firecrawl.dev/v2/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "firecrawlApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"query\": \"{{ $fromAI('query', 'A web search query to find potential business clients', 'string') }}\",\n  \"limit\": 5\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        640,
+        224
+      ],
+      "id": "262dff96-75f2-427f-b9c1-4c594aa3ab1c",
+      "name": "HTTP Request",
+      "credentials": {
+        "firecrawlApi": {
+          "id": "8bAKL1CTNYWRFvLt",
+          "name": "Firecrawl account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "query"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        0
+      ],
+      "id": "ece8ab86-f905-42f9-be72-f7dd21a808b1",
+      "name": "When Executed by Another Workflow",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        208,
+        -224
+      ],
+      "id": "c7c040cf-2372-4273-b3ef-d62a4cccf9ff",
+      "name": "When chat message received",
+      "webhookId": "13574b6d-818d-485e-8a36-3697b74ddbbc"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        368,
+        208
+      ],
+      "id": "827b083b-ae1f-41f2-919d-ad2aadf64443",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "qdBKE5JFrOJ7105j",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape URL in Firecrawl": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "ca357c2a-79c7-4f58-a3d9-0858926081be",
+  "activeVersionId": "ca357c2a-79c7-4f58-a3d9-0858926081be",
+  "versionCounter": 200,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-05T09:28:22.848Z",
+      "createdAt": "2026-12-05T09:28:22.848Z",
+      "role": "workflow:owner",
+      "workflowId": "xdFoSdfOVBa6zLlB",
+      "projectId": "SknhZcCiY6fVtssL",
+      "project": {
+        "updatedAt": "2026-07-19T18:06:30.053Z",
+        "createdAt": "2026-07-19T18:05:29.956Z",
+        "id": "SknhZcCiY6fVtssL",
+        "name": "Muhammad Hammad Akram <you@example.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "b6520f1b-2a9c-4d0d-a742-08bd8897c900"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": "Version ca357c2a",
+    "description": ""
+  }
+}

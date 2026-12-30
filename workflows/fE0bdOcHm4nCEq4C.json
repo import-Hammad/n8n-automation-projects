@@ -1,0 +1,122 @@
+{
+  "updatedAt": "2026-12-02T16:59:54.040Z",
+  "createdAt": "2026-12-02T16:30:06.648Z",
+  "id": "fE0bdOcHm4nCEq4C",
+  "name": "google drive file notification",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1LueLwBbU9OAwyLiWsoWvE_T_e33rHoZD",
+          "mode": "list",
+          "cachedResultName": "Amplify file drop",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1LueLwBbU9OAwyLiWsoWvE_T_e33rHoZD"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "dee9d1b9-1f79-47d3-a87f-05dd3554c493",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "Vjcdk9X5DkvN4njK",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "userKey": "YOUR_PUSHOVER_USER_KEY",
+        "message": "File has arrived!",
+        "priority": 1,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.pushover",
+      "typeVersion": 1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "29225367-b4c6-45cd-8c48-def69bfd0539",
+      "name": "Push a message",
+      "credentials": {
+        "pushoverApi": {
+          "id": "3H3iMcXxF7K6NFyk",
+          "name": "Pushover account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Push a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "070664dc-2d5a-4fc1-950f-5058de0cffc4",
+  "activeVersionId": null,
+  "versionCounter": 13,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-02T16:30:06.652Z",
+      "createdAt": "2026-12-02T16:30:06.652Z",
+      "role": "workflow:owner",
+      "workflowId": "fE0bdOcHm4nCEq4C",
+      "projectId": "SknhZcCiY6fVtssL",
+      "project": {
+        "updatedAt": "2026-07-19T18:06:30.053Z",
+        "createdAt": "2026-07-19T18:05:29.956Z",
+        "id": "SknhZcCiY6fVtssL",
+        "name": "Muhammad Hammad Akram <you@example.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "b6520f1b-2a9c-4d0d-a742-08bd8897c900"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

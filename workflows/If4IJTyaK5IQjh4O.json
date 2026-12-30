@@ -1,0 +1,173 @@
+{
+  "updatedAt": "2026-11-22T10:40:38.271Z",
+  "createdAt": "2026-11-21T14:15:52.944Z",
+  "id": "If4IJTyaK5IQjh4O",
+  "name": "My workflow 4",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "trigger": [
+          "app_mention"
+        ],
+        "watchWorkspace": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d7923628-08fc-4aaf-88a4-0849d7337c42",
+      "name": "Slack Trigger",
+      "webhookId": "88a0b388-bea5-4d3c-b580-f1535796143f",
+      "credentials": {
+        "slackApi": {
+          "id": "cmn8bdhvk3UnFZED",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Please respond to this message from Slack:\n\n\n{{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "5a4ce2ea-77d9-4839-9a06-1d6e0e011281",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        304,
+        224
+      ],
+      "id": "1cad66e5-8cad-43d3-ace0-c9c6f0468551",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "X6J8KV6H2Btp9Ixj",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0CKE9R0WRM",
+          "mode": "id"
+        },
+        "text": "={{  $json.output }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        576,
+        0
+      ],
+      "id": "60163702-803f-41c1-9bb1-68552aae8954",
+      "name": "Send a message",
+      "webhookId": "ea0b5646-161e-4351-8bf6-a38c61faf9a4",
+      "credentials": {
+        "slackApi": {
+          "id": "cmn8bdhvk3UnFZED",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Slack Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "95097079-2e74-4886-9e27-d731dfc118a9",
+  "activeVersionId": "95097079-2e74-4886-9e27-d731dfc118a9",
+  "versionCounter": 43,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-21T14:15:52.948Z",
+      "createdAt": "2026-11-21T14:15:52.948Z",
+      "role": "workflow:owner",
+      "workflowId": "If4IJTyaK5IQjh4O",
+      "projectId": "SknhZcCiY6fVtssL",
+      "project": {
+        "updatedAt": "2026-07-19T18:06:30.053Z",
+        "createdAt": "2026-07-19T18:05:29.956Z",
+        "id": "SknhZcCiY6fVtssL",
+        "name": "Muhammad Hammad Akram <you@example.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "b6520f1b-2a9c-4d0d-a742-08bd8897c900"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": "Version 95097079",
+    "description": ""
+  }
+}

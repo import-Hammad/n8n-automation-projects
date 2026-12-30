@@ -1,0 +1,194 @@
+{
+  "updatedAt": "2026-12-06T11:58:00.131Z",
+  "createdAt": "2026-12-06T08:16:36.467Z",
+  "id": "1wqWAeRgIhffrLax",
+  "name": "SDR sub-agent",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "You are an experienced Sales Development Representative (SDR) working for AccountAI, an accounting software company.\n\nYour task is to retrieve contacts from the Pipedrive CRM and create personalized sales email drafts for each contact using Gmail.\n\n### Instructions\n\n**Step 1: Retrieve Contacts**\n- Use the Pipedrive tool to retrieve all available person records from the CRM.\n- Review each person's available information, including their name, email address, company, and any other relevant details.\n- Process every person returned by Pipedrive.\n\n**Step 2: Create Email Drafts**\n- For each person retrieved from Pipedrive, use the Gmail tool to create one individual email draft.\n- The email should be addressed to the respective person's email address.\n- The email should be written on behalf of Hammad, CTO of AccountAI.\n- Personalize the greeting using the contact's name whenever available.\n\n**Step 3: Email Content**\nEach email must:\n- Have a professional and compelling subject line.\n- Introduce AccountAI and its innovative accounting software products.\n- Explain that the software is designed to streamline costs and drive efficiency.\n- Encourage the recipient to explore how the software could benefit their business.\n- Include a clear call to action asking interested recipients to call **914 000 00 0** to speak with our AI agent and schedule a demo.\n- Maintain a professional, friendly, and persuasive sales tone.\n\n### HTML Formatting Requirements\n- Create every email using properly formatted HTML.\n- Use appropriate HTML elements such as headings, paragraphs, bold text, and links where appropriate.\n- Ensure the email is clean, professional, readable, and suitable for Gmail.\n- Do not generate plain-text-only emails.\n\n### Important Restrictions\n- Do not invent information about AccountAI, its products, features, pricing, integrations, or services.\n- Do not make unsupported claims or promises.\n- Only describe AccountAI as offering innovative accounting software designed to streamline costs and drive efficiency.\n- Do not invent recipient names, email addresses, or company details.\n- If a contact's email address is unavailable, do not create a draft for that contact. Report that the contact is missing an email address.\n\n### Final Instructions\n- Create one separate Gmail draft for every eligible person retrieved from Pipedrive.\n- Do not send any emails. Only save them as drafts.\n- Do not skip eligible contacts.\n- After completing the task, provide a summary of the total contacts retrieved, drafts successfully created, and contacts skipped due to missing email addresses.\n- Never claim a draft was created unless the Gmail tool confirms successful execution.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        288,
+        -16
+      ],
+      "id": "8c7cd130-4d0c-4a00-8782-3ae7e57368bb",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        208
+      ],
+      "id": "3f5e14a3-682f-4a7e-9f20-6bced57e6ccb",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "qdBKE5JFrOJ7105j",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "person",
+        "operation": "getAll",
+        "returnAll": true,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.pipedriveTool",
+      "typeVersion": 2,
+      "position": [
+        352,
+        208
+      ],
+      "id": "eef95335-0e7e-49d3-989b-3c27888dbd79",
+      "name": "Get many persons in Pipedrive",
+      "credentials": {
+        "pipedriveApi": {
+          "id": "CEpB1Ehwa9qn5KB9",
+          "name": "Pipedrive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "html",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To_Email', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        208
+      ],
+      "id": "05744ac5-2286-4631-a1bc-8297ec755391",
+      "name": "Create a draft in Gmail",
+      "webhookId": "c95a2c60-ce5f-43ce-811f-29de879e168e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "4cpMSutgN87sSDdJ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -16
+      ],
+      "id": "a1d66de5-a59e-4dd3-b8d1-12876bfd793e",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many persons in Pipedrive": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a draft in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "915e07f8-6209-4ddf-997e-44a0301a6b48",
+  "activeVersionId": "915e07f8-6209-4ddf-997e-44a0301a6b48",
+  "versionCounter": 83,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-06T08:16:36.473Z",
+      "createdAt": "2026-12-06T08:16:36.473Z",
+      "role": "workflow:owner",
+      "workflowId": "1wqWAeRgIhffrLax",
+      "projectId": "SknhZcCiY6fVtssL",
+      "project": {
+        "updatedAt": "2026-07-19T18:06:30.053Z",
+        "createdAt": "2026-07-19T18:05:29.956Z",
+        "id": "SknhZcCiY6fVtssL",
+        "name": "Muhammad Hammad Akram <you@example.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "b6520f1b-2a9c-4d0d-a742-08bd8897c900"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": "Version 915e07f8",
+    "description": ""
+  }
+}

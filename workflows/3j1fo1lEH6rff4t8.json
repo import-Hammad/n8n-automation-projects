@@ -1,0 +1,129 @@
+{
+  "updatedAt": "2026-12-06T05:51:57.236Z",
+  "createdAt": "2026-12-05T12:52:58.398Z",
+  "id": "3j1fo1lEH6rff4t8",
+  "name": "prospecting mcp",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "bearerAuth",
+        "path": "b11b42df-2608-462f-bee7-1cc80a383bb6"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d97c6bf9-f4c2-4554-a1b7-8dc7591c4990",
+      "name": "MCP Server Trigger",
+      "webhookId": "b11b42df-2608-462f-bee7-1cc80a383bb6",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "n7CBxf1cb19EpSJv",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Finds sales prospects for a user's request. Input: query, a plain-language description of the clients wanted.",
+        "workflowId": {
+          "__rl": true,
+          "value": "xdFoSdfOVBa6zLlB",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/xdFoSdfOVBa6zLlB",
+          "cachedResultName": "prospecting subagent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('query', `State what kind of sales prospect you are looking for - such as \"find suitable accountants in the US to sell accounting software\"`, 'string') }}"
+          },
+          "matchingColumns": [
+            "query"
+          ],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        96,
+        208
+      ],
+      "id": "141b5e00-2ee2-4229-af53-f9f7d958b3ce",
+      "name": "Call 'prospecting subagent'"
+    }
+  ],
+  "connections": {
+    "Call 'prospecting subagent'": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "e22eac33-ba5e-44fd-961b-4238d2039fc0",
+  "activeVersionId": "7e07fd3b-865e-45a9-86e7-ef50ed24b194",
+  "versionCounter": 17,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-05T12:52:58.401Z",
+      "createdAt": "2026-12-05T12:52:58.401Z",
+      "role": "workflow:owner",
+      "workflowId": "3j1fo1lEH6rff4t8",
+      "projectId": "SknhZcCiY6fVtssL",
+      "project": {
+        "updatedAt": "2026-07-19T18:06:30.053Z",
+        "createdAt": "2026-07-19T18:05:29.956Z",
+        "id": "SknhZcCiY6fVtssL",
+        "name": "Muhammad Hammad Akram <you@example.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "b6520f1b-2a9c-4d0d-a742-08bd8897c900"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}
